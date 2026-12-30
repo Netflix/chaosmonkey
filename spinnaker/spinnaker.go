@@ -259,19 +259,25 @@ func (s Spinnaker) GetInstanceIDs(app string, account D.AccountName, cloudProvid
 		return "", nil, errors.Wrapf(err, "http get failed at %s", url)
 	}
 
-	defer func() {
-		if cerr := resp.Body.Close(); cerr != nil && err == nil {
-			err = errors.Wrapf(err, "body close failed at %s", url)
+	if resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusMethodNotAllowed {
+		if closeErr := resp.Body.Close(); closeErr != nil {
+			return "", nil, errors.Wrapf(closeErr, "body close failed at %s", url)
 		}
-	}()
+		return s.getInstanceIDsFromServerGroups(app, account, region, cluster)
+	}
 
 	if resp.StatusCode != http.StatusOK {
+		resp.Body.Close()
 		return "", nil, errors.Errorf("unexpected response code (%d) from %s", resp.StatusCode, url)
 	}
 
 	body, err := ioutil.ReadAll(resp.Body)
+	closeErr := resp.Body.Close()
 	if err != nil {
 		return "", nil, errors.Wrap(err, fmt.Sprintf("body read failed at %s", url))
+	}
+	if closeErr != nil {
+		return "", nil, errors.Wrapf(closeErr, "body close failed at %s", url)
 	}
 
 	var data struct {
@@ -292,6 +298,49 @@ func (s Spinnaker) GetInstanceIDs(app string, account D.AccountName, cloudProvid
 
 	return asg, instances, nil
 
+}
+
+// getInstanceIDsFromServerGroups supports providers whose Spinnaker API does
+// not implement the /serverGroups/target/CURRENT endpoint. It lists the server
+// groups in the cluster and selects an enabled group for the region.
+func (s Spinnaker) getInstanceIDsFromServerGroups(app string, account D.AccountName, region D.RegionName, cluster D.ClusterName) (D.ASGName, []D.InstanceID, error) {
+	url := s.serverGroupsURL(app, string(account), string(cluster)) + "?onlyEnabled=true"
+
+	resp, err := s.client.Get(url)
+	if err != nil {
+		return "", nil, errors.Wrapf(err, "http get failed at %s", url)
+	}
+
+	body, readErr := ioutil.ReadAll(resp.Body)
+	closeErr := resp.Body.Close()
+	if readErr != nil {
+		return "", nil, errors.Wrapf(readErr, "body read failed at %s", url)
+	}
+	if closeErr != nil {
+		return "", nil, errors.Wrapf(closeErr, "body close failed at %s", url)
+	}
+	if resp.StatusCode != http.StatusOK {
+		return "", nil, errors.Errorf("unexpected response code (%d) from %s", resp.StatusCode, url)
+	}
+
+	var serverGroups []spinnakerServerGroup
+	if err := json.Unmarshal(body, &serverGroups); err != nil {
+		return "", nil, errors.Wrapf(err, "failed to parse json at %s", url)
+	}
+
+	for _, serverGroup := range serverGroups {
+		if serverGroup.Disabled || serverGroup.Region != string(region) {
+			continue
+		}
+
+		instances := make([]D.InstanceID, len(serverGroup.Instances))
+		for i, instance := range serverGroup.Instances {
+			instances[i] = D.InstanceID(instance.Name)
+		}
+		return D.ASGName(serverGroup.Name), instances, nil
+	}
+
+	return "", nil, errors.Errorf("no enabled server group found for region %s at %s", region, url)
 }
 
 // GetApp implements deploy.Deployment.GetApp
