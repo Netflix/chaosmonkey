@@ -222,7 +222,9 @@ func (e *Entry) Crontab(termPath, account string) string {
 	// # │ └──────────────────── hour (0 - 23)
 	// # └───────────────────────── min (0 - 59)
 	t := e.Time.UTC()
-	return fmt.Sprintf("%d %d %d %d %d %s %s", t.Minute(), t.Hour(), t.Day(), t.Month(), t.Weekday(), account, terminateCommand(termPath, e.Group))
+	// Cron ORs restricted day-of-month and day-of-week fields. This entry is
+	// for one date, so leave day-of-week unrestricted.
+	return fmt.Sprintf("%d %d %d %d * %s %s", t.Minute(), t.Hour(), t.Day(), t.Month(), account, terminateCommand(termPath, e.Group))
 }
 
 // terminateCommand returns the string for terminating an instance
