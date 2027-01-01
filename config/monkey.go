@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/pkg/errors"
+	"github.com/spf13/cast"
 	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
 
@@ -216,7 +217,11 @@ func (m *Monkey) getDynamicBool(param string) (bool, error) {
 		return false, err
 	}
 
-	return m.v.GetBool(param), nil
+	value, err := cast.ToBoolE(m.v.Get(param))
+	if err != nil {
+		return false, errors.Wrapf(err, "invalid boolean value for %s", param)
+	}
+	return value, nil
 }
 
 // AccountEnabled returns true if Chaos Monkey is enabled for that account
