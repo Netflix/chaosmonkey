@@ -81,8 +81,8 @@ func TestRegisterWithCron(t *testing.T) {
 	}
 
 	actual := string(dat)
-	expected := `15 17 1 10 4 root /apps/chaosmonkey/chaosmonkey-terminate.sh abc prod --cluster=abc-prod --region=us-east-1
-23 18 1 10 4 root /apps/chaosmonkey/chaosmonkey-terminate.sh abc prod --cluster=abc-prod --region=us-west-2
+	expected := `15 17 1 10 * root /apps/chaosmonkey/chaosmonkey-terminate.sh abc prod --cluster=abc-prod --region=us-east-1
+23 18 1 10 * root /apps/chaosmonkey/chaosmonkey-terminate.sh abc prod --cluster=abc-prod --region=us-west-2
 `
 	if actual != expected {
 		t.Errorf("\nExpected:\n%s\nActual:\n%s", expected, actual)
@@ -130,8 +130,8 @@ func TestCronOutputInSortedOrder(t *testing.T) {
 	}
 
 	actual := string(dat)
-	expected := `15 17 1 10 4 root /apps/chaosmonkey/chaosmonkey-terminate.sh abc prod --cluster=abc-prod --region=us-west-2
-23 18 1 10 4 root /apps/chaosmonkey/chaosmonkey-terminate.sh abc prod --cluster=abc-prod --region=us-east-1
+	expected := `15 17 1 10 * root /apps/chaosmonkey/chaosmonkey-terminate.sh abc prod --cluster=abc-prod --region=us-west-2
+23 18 1 10 * root /apps/chaosmonkey/chaosmonkey-terminate.sh abc prod --cluster=abc-prod --region=us-east-1
 `
 	if actual != expected {
 		t.Errorf("\nExpected:\n%s\nActual:\n%s", expected, actual)
