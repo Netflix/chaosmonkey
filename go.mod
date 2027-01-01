@@ -9,6 +9,7 @@ require (
 	github.com/kardianos/osext v0.0.0-20160811001526-c2c54e542fb7
 	github.com/pkg/errors v0.7.2-0.20160916110212-a887431f7f6e
 	github.com/rubenv/sql-migrate v0.0.0-20160620083229-6f4757563362
+	github.com/spf13/cast v0.0.0-20160926084249-2580bc98dc0e
 	github.com/spf13/pflag v0.0.0-20160915153101-c7e63cf4530b
 	github.com/spf13/viper v0.0.0-20160926150402-382f87b929b8
 	golang.org/x/crypto v0.0.0-20160922170629-8e06e8ddd962
@@ -26,11 +27,10 @@ require (
 	github.com/pelletier/go-toml v0.3.6-0.20160920070715-45932ad32dfd // indirect
 	github.com/pkg/sftp v0.0.0-20160908100035-8197a2e58073 // indirect
 	github.com/spf13/afero v0.0.0-20160919210114-52e4a6cfac46 // indirect
-	github.com/spf13/cast v0.0.0-20160926084249-2580bc98dc0e // indirect
 	github.com/spf13/jwalterweatherman v0.0.0-20160311093646-33c24e77fb80 // indirect
 	github.com/stretchr/testify v1.8.1 // indirect
 	github.com/ziutek/mymysql v1.5.4 // indirect
-	golang.org/x/sys v0.0.0-20160916181909-8f0908ab3b24 // indirect
+	golang.org/x/sys v0.5.0 // indirect
 	golang.org/x/text v0.9.0 // indirect
 	gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c // indirect
 	gopkg.in/gorp.v1 v1.7.1 // indirect

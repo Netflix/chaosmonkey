@@ -16,6 +16,7 @@ package term
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -132,6 +133,31 @@ func TestTerminateDoesntKillInLeashedMode(t *testing.T) {
 		t.Errorf("Expected terminator to not be called, got ttor.Ncalls=%d", ttor.Ncalls)
 	}
 
+}
+
+func TestTerminateRejectsInvalidLeashedString(t *testing.T) {
+	cfg, err := config.NewFromReader(strings.NewReader(`[chaosmonkey]
+enabled = true
+leashed = "tru"
+accounts = ["prod"]
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	deps := mockDeps()
+	deps.MonkeyCfg = cfg
+	err = Terminate(deps, "foo", "prod", "us-east-1", "", "foo-prod")
+	if err == nil {
+		t.Error("Expected Terminate to reject malformed leashed value")
+	} else if !strings.Contains(err.Error(), "could not determine leashed status") {
+		t.Errorf("Unexpected Terminate error: %v", err)
+	}
+
+	ttor := deps.T.(*mock.Terminator)
+	if got, want := ttor.Ncalls, 0; got != want {
+		t.Errorf("Expected terminator to not be called, got ttor.Ncalls=%d", ttor.Ncalls)
+	}
 }
 
 // TestNeverTerminateInTestEnv checks that unleasshed terms are not allowed in

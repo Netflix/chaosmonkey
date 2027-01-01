@@ -20,6 +20,46 @@ import (
 	"testing"
 )
 
+func TestDynamicBoolValidation(t *testing.T) {
+	tests := []struct {
+		name    string
+		value   interface{}
+		want    bool
+		wantErr bool
+	}{
+		{name: "native true", value: true, want: true},
+		{name: "native false", value: false, want: false},
+		{name: "string true", value: "true", want: true},
+		{name: "string false", value: "false", want: false},
+		{name: "string one", value: "1", want: true},
+		{name: "string zero", value: "0", want: false},
+		{name: "integer one", value: 1, want: true},
+		{name: "integer zero", value: 0, want: false},
+		{name: "invalid string", value: "tru", wantErr: true},
+		{name: "invalid type", value: []string{"true"}, wantErr: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			monkey := Defaults()
+			monkey.Set(param.Leashed, tt.value)
+			got, err := monkey.Leashed()
+			if tt.wantErr {
+				if err == nil {
+					t.Fatalf("Leashed() returned %t without an error for %#v", got, tt.value)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tt.want {
+				t.Errorf("Leashed() = %t, want %t", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestDefaultCron(t *testing.T) {
 	monkey := Defaults()
 	monkey.Set(param.StartHour, 9)
